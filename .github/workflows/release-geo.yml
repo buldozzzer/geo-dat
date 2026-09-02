@@ -1,0 +1,29 @@
+name: Release geosite & geoip
+
+on:
+  push:
+    tags:
+      - 'v*'  # срабатывает на теги v1.0.0, v2.3.1 и т.п.
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create Release
+        id: create_release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Release ${{ github.ref_name }}
+          body: |
+            Автоматический релиз geosite.dat и geoip.dat.
+          draft: false
+          prerelease: false
+          files: |
+            geosite.dat
+            geoip.dat
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
