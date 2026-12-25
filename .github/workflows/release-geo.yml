@@ -11,17 +11,22 @@ on:
       - cn-geoip.dat
       - cn-geosite.dat
   workflow_dispatch:
+  release:
+    types: [published]
+
+env:
+  GEO_FILES: geoip.dat geosite.dat ru-geoip.dat ru-geosite.dat cn-geoip.dat cn-geosite.dat
 
 permissions:
   contents: write
 
 concurrency:
-  group: release-geodata
+  group: release-geodata-${{ github.event_name == 'release' && 'external' || 'main' }}
   cancel-in-progress: false
 
 jobs:
   release:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name != 'release' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,7 +38,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          files=(geoip.dat geosite.dat ru-geoip.dat ru-geosite.dat cn-geoip.dat cn-geosite.dat)
+          read -ra files <<< "$GEO_FILES"
           for file in "${files[@]}"; do test -s "$file"; done
           tag="geodata-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:8}"
           gh release create "$tag" "${files[@]}" --draft --target "$GITHUB_SHA" \
@@ -44,3 +49,41 @@ jobs:
           test "$(find "$dir" -type f | wc -l)" -eq "${#files[@]}"
           for file in "${files[@]}"; do cmp "$file" "$dir/$file"; done
           gh release edit "$tag" --draft=false --latest
+
+  purge-jsdelivr:
+    # GITHUB_TOKEN releases don't trigger release.published. Handle both paths.
+    needs: release
+    if: ${{ !cancelled() && (needs.release.result == 'success' || github.event_name == 'release') }}
+    permissions: {}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Purge and verify jsDelivr main URLs
+        shell: pwsh
+        run: |
+          $failed = @()
+          foreach ($file in ($env:GEO_FILES -split ' ')) {
+            $path = "/gh/$($env:GITHUB_REPOSITORY)@main/$file"
+            for ($attempt = 1; $attempt -le 3; $attempt++) {
+              try {
+                $data = Invoke-RestMethod -Uri "https://purge.jsdelivr.net$path" -TimeoutSec 20 -ErrorAction Stop
+                $result = $data.paths.$path
+                $providers = @($result.providers.PSObject.Properties)
+                if ($data.status -ne 'finished' -or $result.throttled -or
+                    !$result.providers -or !$providers.Count -or
+                    @($providers | Where-Object { $_.Value -isnot [bool] -or !$_.Value }).Count) {
+                  throw "Unconfirmed purge for $file ($($data.status), throttled=$($result.throttled))"
+                }
+                Write-Host "Purged $path via $($providers.Name -join ', ') (request $($data.id))"
+                break
+              } catch {
+                Write-Warning "$file attempt $attempt failed. $($_.Exception.Message)"
+                if ($attempt -eq 3) {
+                  $failed += $file
+                } else {
+                  Start-Sleep -Seconds (5 * $attempt)
+                }
+              }
+            }
+          }
+          if ($failed.Count) { throw "jsDelivr purge failed for $($failed -join ', ')" }
