@@ -1,3 +1,12 @@
+# Mainland China routing data
+
+The cn-prefixed files use CN for mainland China. Match advertising block rules
+first, then CN and PRIVATE for direct routing. WECHAT is also included in the
+direct domain set. Use the proxy for other traffic. HK, MO and TW are separate
+regions in the source databases. CN-WITHOUT-BGP is optional and is excluded
+from the default direct rules. The messenger and Twitch notes below also
+apply to the cn-prefixed files.
+
 # Twitch routing data
 
 The TWITCH IP category uses the IVS_LOW_LATENCY prefixes in the
