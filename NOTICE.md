@@ -1,3 +1,10 @@
+# Twitch routing data
+
+The TWITCH IP category uses the IVS_LOW_LATENCY prefixes in the
+[AWS public IP list](https://ip-ranges.amazonaws.com/ip-ranges.json)
+from 2026-12-25. Other Amazon IVS customers share this infrastructure.
+Keep the TWITCH domain category enabled for endpoints outside these ranges.
+
 # Messenger routing data
 
 The ru-prefixed files include TELEGRAM, WHATSAPP and their union MESSENGERS.
