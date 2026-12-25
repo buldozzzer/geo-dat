@@ -1,0 +1,44 @@
+name: Release geodata
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - geoip.dat
+      - geosite.dat
+      - ru-geoip.dat
+      - ru-geosite.dat
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-geodata
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and publish all four assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          files=(geoip.dat geosite.dat ru-geoip.dat ru-geosite.dat)
+          for file in "${files[@]}"; do test -s "$file"; done
+          tag="geodata-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:8}"
+          gh release create "$tag" "${files[@]}" --draft --target "$GITHUB_SHA" \
+            --title "Geodata ${GITHUB_RUN_NUMBER}" \
+            --notes "Original geoip.dat and geosite.dat, plus ru-geoip.dat and ru-geosite.dat for Russian routing."
+          dir=$(mktemp -d)
+          gh release download "$tag" --dir "$dir"
+          test "$(find "$dir" -type f | wc -l)" -eq 4
+          for file in "${files[@]}"; do cmp "$file" "$dir/$file"; done
+          gh release edit "$tag" --draft=false --latest
