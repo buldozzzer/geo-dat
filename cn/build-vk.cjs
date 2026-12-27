@@ -107,21 +107,21 @@ if (require.main === module) {
     assert(original.equals(data), 'Rebuild VK in cn/geosite.dat')
     assert.equal(fs.readFileSync(list, 'utf8').replaceAll('\r\n', '\n'), text)
     const profile = require('./routing.json')
-    assert(profile.ProxySites.includes('geosite:vk'))
-    assert.equal(profile.RouteOrder, 'proxy-block-direct')
+    assert.equal(profile.RouteOrder, 'block-proxy-direct')
+    assert.equal(profile.UseChunkFiles, 'false')
+    for (const key of ['DirectSites', 'DirectIp', 'ProxySites', 'ProxyIp', 'BlockSites', 'BlockIp']) {
+      assert.deepEqual(profile[key], [], key)
+    }
     const { rules } = require('./xray-routing.json').routing
     const first = rules.find(rule => rule.domain || rule.ip)
     assert.equal(first.outboundTag, 'proxy')
     assert.deepEqual(first.domain, ['geosite:vk'])
     const blocks = rules.filter(rule => rule.outboundTag === 'block')
     for (const tag of ['geosite:category-ads', 'geosite:category-ads-all']) {
-      assert(profile.BlockSites.includes(tag) && blocks.some(rule => rule.domain?.includes(tag)), tag)
+      assert(blocks.some(rule => rule.domain?.includes(tag)), tag)
     }
-    assert(profile.BlockIp.includes('geoip:ads') && blocks.some(rule => rule.ip?.includes('geoip:ads')))
+    assert(blocks.some(rule => rule.ip?.includes('geoip:ads')))
 
-    // Happ selects chunks from the routing profile, even for a separate Xray JSON.
-    const tags = new Set(['DirectSites', 'DirectIp', 'ProxySites', 'ProxyIp', 'BlockSites', 'BlockIp']
-      .flatMap(key => profile[key]))
     const groups = {
       geosite: categories(data),
       geoip: categories(fs.readFileSync(path.join(__dirname, 'geoip.dat')))
@@ -131,7 +131,6 @@ if (require.main === module) {
       const [kind, code] = tag.split(':')
       if (kind !== 'geosite' && kind !== 'geoip') continue
       assert(groups[kind].has(code.toUpperCase()), 'Missing database category ' + tag)
-      assert(profile.UseChunkFiles === 'false' || tags.has(tag), 'Happ would omit ' + tag)
     }
   } else {
     if (!original.equals(data)) fs.writeFileSync(file, data)

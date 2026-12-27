@@ -1,7 +1,7 @@
 {
   "Name": "zgcvpn",
   "GlobalProxy": "true",
-  "RouteOrder": "proxy-block-direct",
+  "RouteOrder": "block-proxy-direct",
   "RemoteDNSType": "DoU",
   "RemoteDNSDomain": "",
   "RemoteDNSIP": "1.1.1.1",
@@ -10,28 +10,15 @@
   "DomesticDNSIP": "1.1.1.1",
   "Geoipurl": "https://cdn.jsdelivr.net/gh/buldozzzer/geo-dat@main/cn/geoip.dat",
   "Geositeurl": "https://cdn.jsdelivr.net/gh/buldozzzer/geo-dat@main/cn/geosite.dat",
-  "LastUpdated": "1798372647",
+  "LastUpdated": "1798373391",
   "DnsHosts": {},
-  "DirectSites": [
-    "geosite:cn"
-  ],
-  "DirectIp": [
-    "geoip:cn"
-  ],
-  "ProxySites": [
-    "geosite:vk"
-  ],
-  "ProxyIp": [
-    "1.1.1.1/32"
-  ],
-  "BlockSites": [
-    "geosite:category-ads",
-    "geosite:category-ads-all"
-  ],
-  "BlockIp": [
-    "geoip:ads"
-  ],
-  "DomainStrategy": "IPIfNonMatch",
+  "DirectSites": [],
+  "DirectIp": [],
+  "ProxySites": [],
+  "ProxyIp": [],
+  "BlockSites": [],
+  "BlockIp": [],
+  "DomainStrategy": "IPOnDemand",
   "FakeDNS": "false",
   "UseChunkFiles": "false"
 }
