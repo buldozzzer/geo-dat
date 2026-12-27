@@ -10,7 +10,7 @@
   "DomesticDNSIP": "1.1.1.1",
   "Geoipurl": "https://cdn.jsdelivr.net/gh/buldozzzer/geo-dat@main/cn/geoip.dat",
   "Geositeurl": "https://cdn.jsdelivr.net/gh/buldozzzer/geo-dat@main/cn/geosite.dat",
-  "LastUpdated": "1798369647",
+  "LastUpdated": "1798372647",
   "DnsHosts": {},
   "DirectSites": [
     "geosite:cn"
@@ -24,9 +24,14 @@
   "ProxyIp": [
     "1.1.1.1/32"
   ],
-  "BlockSites": [],
-  "BlockIp": [],
+  "BlockSites": [
+    "geosite:category-ads",
+    "geosite:category-ads-all"
+  ],
+  "BlockIp": [
+    "geoip:ads"
+  ],
   "DomainStrategy": "IPIfNonMatch",
   "FakeDNS": "false",
-  "UseChunkFiles": "true"
+  "UseChunkFiles": "false"
 }

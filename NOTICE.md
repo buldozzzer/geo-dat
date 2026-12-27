@@ -3,7 +3,8 @@
 The files in `cn/` use CN for mainland China. In the Xray example, VK uses
 the proxy before advertising and direct rules. Other advertising filters
 remain in effect. CN, PRIVATE and WECHAT use direct routing. The Happ/Incy
-profile keeps its block lists empty and uses CN for direct routing.
+profile routes VK through the proxy before blocking CATEGORY-ADS,
+CATEGORY-ADS-ALL and GeoIP ADS. It uses CN for direct routing.
 Use the proxy for other traffic. HK, MO and TW are separate
 regions in the source databases. CN-WITHOUT-BGP is optional and is excluded
 from the default direct rules. The messenger and Twitch notes below also

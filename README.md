@@ -117,12 +117,18 @@ happ://routing/add/eyJOYW1lIjoiemdjdnBuIiwiR2xvYmFsUHJveHkiOiJ0cnVlIiwiUm91dGVPc
 
 ### Китай
 
-[Профиль в JSON](cn/routing.json) · **Обновлён 27.12.2026, 14:07:27 МСК** · LastUpdated `1798369647`
+[Профиль в JSON](cn/routing.json) · **Обновлён 27.12.2026, 14:57:27 МСК** · LastUpdated `1798372647`
 
-Порядок проверки — **Proxy → Block → Direct**. [Домены VK](cn/vk.txt) (`geosite:vk`) и DNS `1.1.1.1` идут через прокси. Списки Block пусты. Китайские домены и IP (`geosite:cn` и `geoip:cn`) идут напрямую. Для остальных соединений используется прокси.
+Порядок проверки — **Proxy → Block → Direct**.
+
+1. [Домены VK](cn/vk.txt) (`geosite:vk`) и DNS `1.1.1.1` идут через прокси. Это правило действует и для доменов VK, попавших в рекламные списки.
+2. Профиль блокирует рекламные домены по спискам `geosite:category-ads` и `geosite:category-ads-all`, а рекламные IP по списку `geoip:ads`.
+3. Китайские домены и IP (`geosite:cn` и `geoip:cn`) идут напрямую. Остальные соединения идут через прокси.
+
+В китайском профиле отключена [обрезка геобаз Happ](https://www.happ.su/main/ru/dev-docs/routing) (`UseChunkFiles` = `"false"`). Так [правила Xray](cn/xray-routing.json) получают доступ ко всем разделам, включая `geosite:category-ads`. Если Happ сообщает об отсутствии раздела, обновите профиль по строке ниже, дождитесь загрузки обеих баз и переподключитесь.
 
 ```text
-happ://routing/add/eyJOYW1lIjoiemdjdnBuIiwiR2xvYmFsUHJveHkiOiJ0cnVlIiwiUm91dGVPcmRlciI6InByb3h5LWJsb2NrLWRpcmVjdCIsIlJlbW90ZUROU1R5cGUiOiJEb1UiLCJSZW1vdGVETlNEb21haW4iOiIiLCJSZW1vdGVETlNJUCI6IjEuMS4xLjEiLCJEb21lc3RpY0ROU1R5cGUiOiJEb1UiLCJEb21lc3RpY0ROU0RvbWFpbiI6IiIsIkRvbWVzdGljRE5TSVAiOiIxLjEuMS4xIiwiR2VvaXB1cmwiOiJodHRwczovL2Nkbi5qc2RlbGl2ci5uZXQvZ2gvYnVsZG96enplci9nZW8tZGF0QG1haW4vY24vZ2VvaXAuZGF0IiwiR2Vvc2l0ZXVybCI6Imh0dHBzOi8vY2RuLmpzZGVsaXZyLm5ldC9naC9idWxkb3p6emVyL2dlby1kYXRAbWFpbi9jbi9nZW9zaXRlLmRhdCIsIkxhc3RVcGRhdGVkIjoiMTc5ODM2OTY0NyIsIkRuc0hvc3RzIjp7fSwiRGlyZWN0U2l0ZXMiOlsiZ2Vvc2l0ZTpjbiJdLCJEaXJlY3RJcCI6WyJnZW9pcDpjbiJdLCJQcm94eVNpdGVzIjpbImdlb3NpdGU6dmsiXSwiUHJveHlJcCI6WyIxLjEuMS4xLzMyIl0sIkJsb2NrU2l0ZXMiOltdLCJCbG9ja0lwIjpbXSwiRG9tYWluU3RyYXRlZ3kiOiJJUElmTm9uTWF0Y2giLCJGYWtlRE5TIjoiZmFsc2UiLCJVc2VDaHVua0ZpbGVzIjoidHJ1ZSJ9
+happ://routing/add/eyJOYW1lIjoiemdjdnBuIiwiR2xvYmFsUHJveHkiOiJ0cnVlIiwiUm91dGVPcmRlciI6InByb3h5LWJsb2NrLWRpcmVjdCIsIlJlbW90ZUROU1R5cGUiOiJEb1UiLCJSZW1vdGVETlNEb21haW4iOiIiLCJSZW1vdGVETlNJUCI6IjEuMS4xLjEiLCJEb21lc3RpY0ROU1R5cGUiOiJEb1UiLCJEb21lc3RpY0ROU0RvbWFpbiI6IiIsIkRvbWVzdGljRE5TSVAiOiIxLjEuMS4xIiwiR2VvaXB1cmwiOiJodHRwczovL2Nkbi5qc2RlbGl2ci5uZXQvZ2gvYnVsZG96enplci9nZW8tZGF0QG1haW4vY24vZ2VvaXAuZGF0IiwiR2Vvc2l0ZXVybCI6Imh0dHBzOi8vY2RuLmpzZGVsaXZyLm5ldC9naC9idWxkb3p6emVyL2dlby1kYXRAbWFpbi9jbi9nZW9zaXRlLmRhdCIsIkxhc3RVcGRhdGVkIjoiMTc5ODM3MjY0NyIsIkRuc0hvc3RzIjp7fSwiRGlyZWN0U2l0ZXMiOlsiZ2Vvc2l0ZTpjbiJdLCJEaXJlY3RJcCI6WyJnZW9pcDpjbiJdLCJQcm94eVNpdGVzIjpbImdlb3NpdGU6dmsiXSwiUHJveHlJcCI6WyIxLjEuMS4xLzMyIl0sIkJsb2NrU2l0ZXMiOlsiZ2Vvc2l0ZTpjYXRlZ29yeS1hZHMiLCJnZW9zaXRlOmNhdGVnb3J5LWFkcy1hbGwiXSwiQmxvY2tJcCI6WyJnZW9pcDphZHMiXSwiRG9tYWluU3RyYXRlZ3kiOiJJUElmTm9uTWF0Y2giLCJGYWtlRE5TIjoiZmFsc2UiLCJVc2VDaHVua0ZpbGVzIjoiZmFsc2UifQ
 ```
 
 <!-- decoded -->
@@ -142,7 +148,7 @@ happ://routing/add/eyJOYW1lIjoiemdjdnBuIiwiR2xvYmFsUHJveHkiOiJ0cnVlIiwiUm91dGVPc
   "DomesticDNSIP": "1.1.1.1",
   "Geoipurl": "https://cdn.jsdelivr.net/gh/buldozzzer/geo-dat@main/cn/geoip.dat",
   "Geositeurl": "https://cdn.jsdelivr.net/gh/buldozzzer/geo-dat@main/cn/geosite.dat",
-  "LastUpdated": "1798369647",
+  "LastUpdated": "1798372647",
   "DnsHosts": {},
   "DirectSites": [
     "geosite:cn"
@@ -156,11 +162,16 @@ happ://routing/add/eyJOYW1lIjoiemdjdnBuIiwiR2xvYmFsUHJveHkiOiJ0cnVlIiwiUm91dGVPc
   "ProxyIp": [
     "1.1.1.1/32"
   ],
-  "BlockSites": [],
-  "BlockIp": [],
+  "BlockSites": [
+    "geosite:category-ads",
+    "geosite:category-ads-all"
+  ],
+  "BlockIp": [
+    "geoip:ads"
+  ],
   "DomainStrategy": "IPIfNonMatch",
   "FakeDNS": "false",
-  "UseChunkFiles": "true"
+  "UseChunkFiles": "false"
 }
 ```
 
