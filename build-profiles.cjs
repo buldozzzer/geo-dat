@@ -13,6 +13,11 @@ const variants = [
 ]
 const files = ['geoip.dat', 'geosite.dat']
 const read = file => fs.readFileSync(path.join(__dirname, file))
+const moscowTime = new Intl.DateTimeFormat('ru-RU', {
+  timeZone: 'Europe/Moscow',
+  day: '2-digit', month: '2-digit', year: 'numeric',
+  hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+})
 
 // Derive the three release tags from the same six files in CI and in the README.
 const hash = createHash('sha256')
@@ -60,9 +65,24 @@ for (const { id, dir, title } of variants) {
     const old = JSON.parse(Buffer.from(previous, 'base64'))
     assert(+profile.LastUpdated > +old.LastUpdated, 'Increase LastUpdated in ' + dir + 'routing.json')
   }
-  const header = 'LastUpdated `' + profile.LastUpdated + '`'
-  const next = current.replace(/LastUpdated `\d+`/, header).replace(previous, payload)
-  assert(next.includes(header))
+  const date = moscowTime.format(Number(profile.LastUpdated) * 1000)
+  const header = '**Обновлён ' + date + ' МСК** · LastUpdated `' + profile.LastUpdated + '`'
+  const decoded = [
+    '<details>',
+    '<summary>Показать содержимое Base64 в формате JSON</summary>',
+    '',
+    '```json',
+    JSON.stringify(profile, null, 2).replaceAll('\n', nl),
+    '```',
+    '',
+    '</details>'
+  ].join(nl)
+  const next = current
+    .replace(/^(\[Профиль в JSON\]\([^)]+\) · ).*$/m, (_, link) => link + header)
+    .replace(previous, payload)
+    .replace(/<!-- decoded -->[\s\S]*?<!-- \/decoded -->/, () =>
+      ['<!-- decoded -->', decoded, '<!-- /decoded -->'].join(nl))
+  assert(next.includes(header) && next.includes(decoded), 'Missing profile markup for ' + title)
   updated = updated.replace(section, () => next)
 }
 
@@ -70,7 +90,7 @@ const table = /<!-- downloads -->[\s\S]*?<!-- \/downloads -->/
 assert(table.test(markdown))
 updated = updated.replace(table, () => ['<!-- downloads -->', ...downloads, '<!-- /downloads -->'].join(nl))
 if (process.argv.includes('--check')) {
-  assert(updated === markdown, 'Regenerate README links with node build-profiles.cjs')
+  assert(updated === markdown, 'Regenerate README with node build-profiles.cjs')
 } else if (updated !== markdown) {
   fs.writeFileSync(path.join(__dirname, 'README.md'), updated)
 }
