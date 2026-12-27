@@ -1,11 +1,24 @@
 # Mainland China routing data
 
-The cn-prefixed files use CN for mainland China. Match advertising block rules
-first, then CN and PRIVATE for direct routing. WECHAT is also included in the
-direct domain set. Use the proxy for other traffic. HK, MO and TW are separate
+The cn-prefixed files use CN for mainland China. In the Xray example, VK uses
+the proxy before advertising and direct rules. Other advertising filters
+remain in effect. CN, PRIVATE and WECHAT use direct routing. The Happ/Incy
+profile keeps its block lists empty and uses CN for direct routing.
+Use the proxy for other traffic. HK, MO and TW are separate
 regions in the source databases. CN-WITHOUT-BGP is optional and is excluded
 from the default direct rules. The messenger and Twitch notes below also
 apply to the cn-prefixed files.
+
+## VK domain rules
+
+The [VK list](cn-vk.txt) includes every rule from the local snapshot of
+[VK](https://github.com/v2fly/domain-list-community/blob/master/data/vk)
+and VK-branded domains from
+[MAILRU-GROUP](https://github.com/v2fly/domain-list-community/blob/master/data/mailru-group),
+plus the shared video domains `mycdn.me` and `okcdn.ru`. Subdomains of those
+shared CDNs can also serve other applications. Exact matches and attributes
+are retained in the binary. This exception covers VK advertising and telemetry.
+No new IP ranges are assigned to VK.
 
 # Twitch routing data
 
