@@ -6,16 +6,17 @@ on:
     paths:
       - geoip.dat
       - geosite.dat
-      - ru-geoip.dat
-      - ru-geosite.dat
-      - cn-geoip.dat
-      - cn-geosite.dat
+      - ru/geoip.dat
+      - ru/geosite.dat
+      - cn/geoip.dat
+      - cn/geosite.dat
+      - .github/workflows/release-geo.yml
   workflow_dispatch:
   release:
     types: [published]
 
 env:
-  GEO_FILES: geoip.dat geosite.dat ru-geoip.dat ru-geosite.dat cn-geoip.dat cn-geosite.dat
+  GEO_FILES: geoip.dat geosite.dat ru/geoip.dat ru/geosite.dat cn/geoip.dat cn/geosite.dat
 
 permissions:
   contents: write
@@ -32,23 +33,50 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Verify and publish all six assets
+      - name: Check embedded profiles and VK routing
+        run: |
+          node build-profiles.cjs --check
+          node cn/build-vk.cjs --check
+      - name: Verify three pairs and publish separate releases
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          read -ra files <<< "$GEO_FILES"
-          for file in "${files[@]}"; do test -s "$file"; done
-          tag="geodata-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:8}"
-          gh release create "$tag" "${files[@]}" --draft --target "$GITHUB_SHA" \
-            --title "Geodata ${GITHUB_RUN_NUMBER}" \
-            --notes "Original GeoIP and GeoSite databases, plus ru- and cn-prefixed pairs for Russia and mainland China."
-          dir=$(mktemp -d)
-          gh release download "$tag" --dir "$dir"
-          test "$(find "$dir" -type f | wc -l)" -eq "${#files[@]}"
-          for file in "${files[@]}"; do cmp "$file" "$dir/$file"; done
-          gh release edit "$tag" --draft=false --latest
+          version=$(node build-profiles.cjs --version)
+          links="https://github.com/$GITHUB_REPOSITORY/releases/tag/$version"
+          notes="[Base]($links-base) · [Russia]($links-ru) · [Mainland China]($links-cn)"
+          drafts=()
+          for region in ru cn base; do
+            case "$region" in
+              ru)   src=ru; title="Russia" ;;
+              cn)   src=cn; title="Mainland China" ;;
+              base) src=.;  title="Base" ;;
+            esac
+            tag="$version-$region"
+            if ! draft=$(gh release view "$tag" --json isDraft --jq '.isDraft' 2>/dev/null); then
+              gh release create "$tag" --draft --target "$GITHUB_SHA" \
+                --title "Geodata $GITHUB_RUN_NUMBER · $title" --notes "$notes"
+              draft=true
+            fi
+            # Resume interrupted drafts. Never overwrite published assets.
+            if [[ "$draft" == true ]]; then
+              gh release upload "$tag" "$src/geoip.dat" "$src/geosite.dat" --clobber
+              drafts+=("$region")
+            fi
+            dir=$(mktemp -d)
+            gh release download "$tag" --dir "$dir"
+            test "$(find "$dir" -type f | wc -l)" -eq 2
+            for name in geoip.dat geosite.dat; do
+              cmp "$src/$name" "$dir/$name"
+            done
+          done
+          # Only the base pair should resolve via releases/latest/download/.
+          for region in "${drafts[@]}"; do
+            latest=false
+            if [[ "$region" == base ]]; then latest=true; fi
+            gh release edit "$version-$region" --draft=false --latest="$latest"
+          done
 
   purge-jsdelivr:
     # GITHUB_TOKEN releases don't trigger release.published. Handle both paths.

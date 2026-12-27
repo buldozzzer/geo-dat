@@ -1,17 +1,17 @@
 # Mainland China routing data
 
-The cn-prefixed files use CN for mainland China. In the Xray example, VK uses
+The files in `cn/` use CN for mainland China. In the Xray example, VK uses
 the proxy before advertising and direct rules. Other advertising filters
 remain in effect. CN, PRIVATE and WECHAT use direct routing. The Happ/Incy
 profile keeps its block lists empty and uses CN for direct routing.
 Use the proxy for other traffic. HK, MO and TW are separate
 regions in the source databases. CN-WITHOUT-BGP is optional and is excluded
 from the default direct rules. The messenger and Twitch notes below also
-apply to the cn-prefixed files.
+apply to the files in `cn/`.
 
 ## VK domain rules
 
-The [VK list](cn-vk.txt) includes every rule from the local snapshot of
+The [VK list](cn/vk.txt) includes every rule from the local snapshot of
 [VK](https://github.com/v2fly/domain-list-community/blob/master/data/vk)
 and VK-branded domains from
 [MAILRU-GROUP](https://github.com/v2fly/domain-list-community/blob/master/data/mailru-group),
@@ -29,7 +29,7 @@ Keep the TWITCH domain category enabled for endpoints outside these ranges.
 
 # Messenger routing data
 
-The ru-prefixed files include TELEGRAM, WHATSAPP and their union MESSENGERS.
+The files in `ru/` include TELEGRAM, WHATSAPP and their union MESSENGERS.
 Telegram prefixes come from https://core.telegram.org/resources/cidr.txt.
 The WhatsApp IPv4 subset uses the 2025-12-18 snapshot from
 https://github.com/HybridNetworks/whatsapp-cidr filtered against the local

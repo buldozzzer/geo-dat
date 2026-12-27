@@ -81,7 +81,7 @@ function withVK(base, source) {
   }
   header.push(n)
   const other = categories(base)
-  assert(other.has('CN'), 'Expected cn-geosite.dat')
+  assert(other.has('CN'), 'Expected cn/geosite.dat')
   other.delete('VK')
   return Buffer.concat([...Array.from(other.values(), v => v.raw), Buffer.from(header), payload])
 }
@@ -95,24 +95,24 @@ function listVK(data) {
 module.exports = { withVK, listVK }
 
 if (require.main === module) {
-  const file = path.join(__dirname, 'cn-geosite.dat')
-  const list = path.join(__dirname, 'cn-vk.txt')
+  const file = path.join(__dirname, 'geosite.dat')
+  const list = path.join(__dirname, 'vk.txt')
   const check = process.argv.includes('--check')
   const source = process.argv.slice(2).find(arg => arg !== '--check')
-  assert(source || check, 'Usage: node build-cn-vk.cjs geosite.dat [--check]')
+  assert(source || check, 'Usage: node cn/build-vk.cjs geosite.dat [--check]')
   const original = fs.readFileSync(file)
   const data = source ? withVK(original, fs.readFileSync(source)) : original
   const text = listVK(data)
   if (check) {
-    assert(original.equals(data), 'Rebuild VK in cn-geosite.dat')
+    assert(original.equals(data), 'Rebuild VK in cn/geosite.dat')
     assert.equal(fs.readFileSync(list, 'utf8').replaceAll('\r\n', '\n'), text)
-    const profile = require('./cn-routing.json')
+    const profile = require('./routing.json')
     assert(profile.ProxySites.includes('geosite:vk'))
     assert.equal(profile.RouteOrder, 'proxy-block-direct')
-    const { rules } = require('./xray-routing-cn.json').routing
+    const { rules } = require('./xray-routing.json').routing
     const first = rules.find(rule => rule.domain || rule.ip)
     assert.equal(first.outboundTag, 'proxy')
-    assert.deepEqual(first.domain, ['ext:cn-geosite.dat:vk'])
+    assert.deepEqual(first.domain, ['geosite:vk'])
   } else {
     if (!original.equals(data)) fs.writeFileSync(file, data)
     fs.writeFileSync(list, text)

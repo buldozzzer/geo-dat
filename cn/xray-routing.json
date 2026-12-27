@@ -12,24 +12,24 @@
       {
         "type": "field",
         "domain": [
-          "ext:cn-geosite.dat:vk"
+          "geosite:vk"
         ],
         "outboundTag": "proxy"
       },
       {
         "type": "field",
         "domain": [
-          "ext:cn-geosite.dat:category-ads",
-          "ext:cn-geosite.dat:category-ads-all"
+          "geosite:category-ads",
+          "geosite:category-ads-all"
         ],
         "outboundTag": "block"
       },
       {
         "type": "field",
         "domain": [
-          "ext:cn-geosite.dat:private",
-          "ext:cn-geosite.dat:wechat",
-          "ext:cn-geosite.dat:cn"
+          "geosite:private",
+          "geosite:wechat",
+          "geosite:cn"
         ],
         "outboundTag": "direct"
       },
@@ -43,33 +43,33 @@
       {
         "type": "field",
         "ip": [
-          "ext:cn-geoip.dat:ads"
+          "geoip:ads"
         ],
         "outboundTag": "block"
       },
       {
         "type": "field",
         "ip": [
-          "ext:cn-geoip.dat:private",
-          "ext:cn-geoip.dat:cn"
+          "geoip:private",
+          "geoip:cn"
         ],
         "outboundTag": "direct"
       },
       {
         "type": "field",
         "domain": [
-          "ext:cn-geosite.dat:messengers",
-          "ext:cn-geosite.dat:twitch",
-          "ext:cn-geosite.dat:proxy"
+          "geosite:messengers",
+          "geosite:twitch",
+          "geosite:proxy"
         ],
         "outboundTag": "proxy"
       },
       {
         "type": "field",
         "ip": [
-          "ext:cn-geoip.dat:messengers",
-          "ext:cn-geoip.dat:twitch",
-          "ext:cn-geoip.dat:proxy"
+          "geoip:messengers",
+          "geoip:twitch",
+          "geoip:proxy"
         ],
         "outboundTag": "proxy"
       },

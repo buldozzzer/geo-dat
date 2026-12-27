@@ -8,14 +8,22 @@
   "DomesticDNSType": "DoU",
   "DomesticDNSDomain": "",
   "DomesticDNSIP": "1.1.1.1",
-  "Geoipurl": "https://cdn.jsdelivr.net/gh/buldozzzer/geo-dat@main/cn-geoip.dat",
-  "Geositeurl": "https://cdn.jsdelivr.net/gh/buldozzzer/geo-dat@main/cn-geosite.dat",
-  "LastUpdated": "1798368587",
+  "Geoipurl": "https://cdn.jsdelivr.net/gh/buldozzzer/geo-dat@main/cn/geoip.dat",
+  "Geositeurl": "https://cdn.jsdelivr.net/gh/buldozzzer/geo-dat@main/cn/geosite.dat",
+  "LastUpdated": "1798369647",
   "DnsHosts": {},
-  "DirectSites": ["geosite:cn"],
-  "DirectIp": ["geoip:cn"],
-  "ProxySites": ["geosite:vk"],
-  "ProxyIp": ["1.1.1.1/32"],
+  "DirectSites": [
+    "geosite:cn"
+  ],
+  "DirectIp": [
+    "geoip:cn"
+  ],
+  "ProxySites": [
+    "geosite:vk"
+  ],
+  "ProxyIp": [
+    "1.1.1.1/32"
+  ],
   "BlockSites": [],
   "BlockIp": [],
   "DomainStrategy": "IPIfNonMatch",
